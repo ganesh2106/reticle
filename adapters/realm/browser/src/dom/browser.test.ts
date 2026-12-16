@@ -108,6 +108,60 @@ describe('a11y', () => {
     expect(getStates(bold)).toContain(ElementState.PRESSED);
     expect(getStates(italic)).not.toContain(ElementState.PRESSED);
   });
+
+  it('reports selected state from aria-selected and native option.selected', () => {
+    render(`
+      <div role="tablist">
+        <button role="tab" aria-selected="true" id="tab-active">Overview</button>
+        <button role="tab" aria-selected="false" id="tab-other">Billing</button>
+      </div>
+      <select>
+        <option id="opt-a">Alpha</option>
+        <option id="opt-b" selected>Beta</option>
+      </select>
+    `);
+    expect(getStates(document.getElementById('tab-active') as Element)).toContain(
+      ElementState.SELECTED,
+    );
+    expect(getStates(document.getElementById('tab-other') as Element)).not.toContain(
+      ElementState.SELECTED,
+    );
+    expect(getStates(document.getElementById('opt-b') as Element)).toContain(ElementState.SELECTED);
+    expect(getStates(document.getElementById('opt-a') as Element)).not.toContain(
+      ElementState.SELECTED,
+    );
+  });
+
+  it('reports current state from aria-current when not false or empty', () => {
+    render(`
+      <nav>
+        <a id="nav-page" href="/docs" aria-current="page">Docs</a>
+        <a id="nav-step" href="/step-2" aria-current="step">Step 2</a>
+        <a id="nav-true" href="/now" aria-current="true">Now</a>
+        <a id="nav-false" href="/about" aria-current="false">About</a>
+        <a id="nav-empty" href="/empty" aria-current="">Empty</a>
+        <a id="nav-none" href="/home">Home</a>
+      </nav>
+    `);
+    expect(getStates(document.getElementById('nav-page') as Element)).toContain(
+      ElementState.CURRENT,
+    );
+    expect(getStates(document.getElementById('nav-step') as Element)).toContain(
+      ElementState.CURRENT,
+    );
+    expect(getStates(document.getElementById('nav-true') as Element)).toContain(
+      ElementState.CURRENT,
+    );
+    expect(getStates(document.getElementById('nav-false') as Element)).not.toContain(
+      ElementState.CURRENT,
+    );
+    expect(getStates(document.getElementById('nav-empty') as Element)).not.toContain(
+      ElementState.CURRENT,
+    );
+    expect(getStates(document.getElementById('nav-none') as Element)).not.toContain(
+      ElementState.CURRENT,
+    );
+  });
 });
 
 describe('snapshot', () => {
@@ -271,6 +325,23 @@ describe('query', () => {
     expect(pressed.count).toBe(1);
     const notPressed = matchQuery({ role: 'button', name: 'Italic' }, ElementState.PRESSED);
     expect(notPressed.matched).toBe(false);
+  });
+
+  it('filters by selected and current states (#2472)', () => {
+    render(`
+      <div role="tablist">
+        <button role="tab" aria-selected="true">Overview</button>
+        <button role="tab" aria-selected="false">Billing</button>
+      </div>
+      <nav>
+        <a href="/docs" aria-current="page">Docs</a>
+        <a href="/about" aria-current="false">About</a>
+      </nav>
+    `);
+    expect(matchQuery({ role: 'tab', name: 'Overview' }, ElementState.SELECTED).matched).toBe(true);
+    expect(matchQuery({ role: 'tab', name: 'Billing' }, ElementState.SELECTED).matched).toBe(false);
+    expect(matchQuery({ role: 'link', name: 'Docs' }, ElementState.CURRENT).matched).toBe(true);
+    expect(matchQuery({ role: 'link', name: 'About' }, ElementState.CURRENT).matched).toBe(false);
   });
 
   it('matches a dialog by role', () => {

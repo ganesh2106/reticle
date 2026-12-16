@@ -800,6 +800,8 @@ export const ElementState = {
   CHECKED: 'checked',
   EXPANDED: 'expanded',
   PRESSED: 'pressed',
+  SELECTED: 'selected',
+  CURRENT: 'current',
   FOCUSED: 'focused',
   PRESENT: 'present',
   /**

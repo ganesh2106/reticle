@@ -20,11 +20,15 @@ interface Realm {
 
 /** The constructor named `name` in the realm that owns `node`, or undefined if there isn't one. */
 function ctorIn(node: unknown, name: string): unknown {
-  if (null === node || typeof node !== 'object') return undefined;
+  if (null === node || typeof node !== 'object') {
+    return undefined;
+  }
   // A Document owns itself; every other node reports an ownerDocument.
   const doc = (node as Node).ownerDocument ?? (node as Node);
   const view: unknown = (doc as Document).defaultView;
-  if (null === view || view === undefined) return undefined;
+  if (null === view || view === undefined) {
+    return undefined;
+  }
   return (view as unknown as Realm)[name];
 }
 
@@ -80,6 +84,13 @@ export const isSelect = (n: unknown): n is HTMLSelectElement =>
     n,
     'HTMLSelectElement',
     'undefined' === typeof HTMLSelectElement ? undefined : HTMLSelectElement,
+  );
+
+export const isOption = (n: unknown): n is HTMLOptionElement =>
+  isIn<HTMLOptionElement>(
+    n,
+    'HTMLOptionElement',
+    'undefined' === typeof HTMLOptionElement ? undefined : HTMLOptionElement,
   );
 
 export const isButton = (n: unknown): n is HTMLButtonElement =>
@@ -145,7 +156,9 @@ export const isFrame = (n: unknown): n is HTMLIFrameElement | HTMLFrameElement =
 export function valuePrototypeOf(el: Element): object | undefined {
   const name = isTextArea(el) ? 'HTMLTextAreaElement' : 'HTMLInputElement';
   const ctor = ctorIn(el, name);
-  if (typeof ctor !== 'function') return undefined;
+  if (typeof ctor !== 'function') {
+    return undefined;
+  }
   const proto: unknown = (ctor as { prototype?: unknown }).prototype;
   return 'object' === typeof proto && proto !== null ? proto : undefined;
 }

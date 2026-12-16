@@ -11,6 +11,7 @@ import {
   isImage,
   isInput,
   isMeter,
+  isOption,
   isOutput,
   isProgress,
   isSelect,
@@ -432,6 +433,14 @@ export function getStates(el: Element, visible: boolean = isVisible(el)): Elemen
   }
   if (true === ariaBool(el, 'aria-pressed')) {
     states.push(ElementState.PRESSED);
+  }
+  const selectedProp = isOption(el) && el.selected;
+  if (selectedProp || true === ariaBool(el, 'aria-selected')) {
+    states.push(ElementState.SELECTED);
+  }
+  const ariaCurrent = el.getAttribute('aria-current')?.trim().toLowerCase();
+  if (ariaCurrent !== undefined && '' !== ariaCurrent && 'false' !== ariaCurrent) {
+    states.push(ElementState.CURRENT);
   }
   if (el.ownerDocument.activeElement === el) {
     states.push(ElementState.FOCUSED);
